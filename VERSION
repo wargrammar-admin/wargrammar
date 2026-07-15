@@ -1,0 +1,58 @@
+grammar-v3.2.0
+#
+# ==============================================================================
+#  WHAT THIS FILE IS
+# ==============================================================================
+#
+#  The VERSION POINTER. One line. Everything in this project reads it.
+#
+#  Line 1 is the value. Everything after a '#' is a comment. Do not add a second
+#  value line — the parser takes the first non-comment line and stops.
+#
+# ------------------------------------------------------------------------------
+#  WHY A POINTER AND NOT JUST A STRING IN THE CODE
+# ------------------------------------------------------------------------------
+#
+#  "grammar-v3.2.0" is the version of the TAXONOMY — the set of mechanisms
+#  (published findings about how war works) that forecasts are allowed to cite.
+#
+#  The taxonomy changes over time. Mechanisms get added, retired, split, and
+#  quarantined. Every forecast permanently records which version it was made
+#  under, and it is SCORED UNDER THAT VERSION FOREVER. Improving the taxonomy
+#  later never retroactively rescores an old call, because a forecaster who can
+#  rescore his own history has no history.
+#
+#  So the version has to live in exactly one place, and everything else has to
+#  read it. If templates hard-code "v3" and the taxonomy moves to v4, the record
+#  quietly starts lying about what it was made under. CI enforces this: any
+#  forecast whose taxonomy_version does not equal this file is REFUSED.
+#
+# ------------------------------------------------------------------------------
+#  WHY v3.2.0 AND NOT v2
+# ------------------------------------------------------------------------------
+#
+#  The project's own execution checklist recommended launching on v2, on the
+#  reasoning that v2 was the validated content. That recommendation is dead and
+#  was struck rather than argued with: 86% of v2's mechanisms have since changed
+#  and three are quarantined. Launching on v2 would mean publishing against a
+#  taxonomy the project itself no longer believes. See DECISIONS.md, gate C.
+#
+# ------------------------------------------------------------------------------
+#  A KNOWN BUG THIS FILE IS CURRENTLY THE ONLY GUARD AGAINST
+# ------------------------------------------------------------------------------
+#
+#  Mechanism codes have been REUSED across versions. In v2, "A1" meant "The
+#  Closing Window" (which predicted preventive war in nuclear disputes). In
+#  v3.2.0, "A1" means "The Territorial Trap" (which predicts war between
+#  neighbours). Same code. Different mechanism. Different thing predicted.
+#  Different population.
+#
+#  validate.py resolves cited codes against the CURRENT manifest and ignores the
+#  version stamped on the question. So a v2-era forecast citing "A1", read today,
+#  would silently resolve to a different mechanism — a denominator swap performed
+#  by a tool, with no error raised.
+#
+#  It cannot bite today, because every question in the ledger is v3.2.0 and CI
+#  refuses anything else. THE GUARD FAILS THE DAY A SECOND VERSION EXISTS.
+#  Logged as candidate-log.md items C-01 and C-02. Not fixed. Not hidden.
+#

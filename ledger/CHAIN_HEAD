@@ -1,0 +1,63 @@
+8fdab12ccb508c6ee345dccc2e06ede7ac2a1ea8534f64e6dad2726a68c6a8b9
+#
+# ==============================================================================
+#  WHAT THIS FILE IS
+# ==============================================================================
+#
+#  Line 1 is a SHA-256 hash: the fingerprint of the most recent entry in
+#  ledger/entries.jsonl. Everything after a '#' is a comment.
+#
+#  A HASH is a fingerprint. Feed any text into SHA-256 and 64 hexadecimal
+#  characters come out. Change one character of the input and the output changes
+#  completely and unpredictably. You cannot work backwards from the fingerprint
+#  to the text.
+#
+# ------------------------------------------------------------------------------
+#  WHY THIS FILE EXISTS AT ALL
+# ------------------------------------------------------------------------------
+#
+#  Because a hash chain has a hole in it, and this is the patch.
+#
+#  In a hash chain, each entry stores the fingerprint of the entry before it. So
+#  if you alter an old entry, its fingerprint changes, and it no longer matches
+#  what the NEXT entry says it should be. The tampering is visible.
+#
+#  BUT NOTHING STORES THE FINGERPRINT OF THE LAST ENTRY. The head of any chain is
+#  always silently editable — and on a ledger with one entry in it, EVERY entry is
+#  the last entry.
+#
+#  This was discovered by attacking this repository before it was published. The
+#  probability on forecast #1 was quietly rewritten from 0.22 to 0.05, and the
+#  chain verified clean. It would have verified clean forever.
+#
+#  So the fingerprint of the head is written down HERE, committed to the
+#  repository, and re-derived on every run of tools/ledger_check.py. Edit any
+#  entry and the recomputed head stops matching this file.
+#
+# ------------------------------------------------------------------------------
+#  WHAT THIS FILE STILL DOES NOT DO
+# ------------------------------------------------------------------------------
+#
+#  A determined attacker edits the entry AND recomputes this file. That is caught
+#  by tools/append_only.py, which compares against GIT HISTORY — which the
+#  attacker does not control, and which a protected branch forbids rewriting.
+#
+#  Four controls, and no one of them is sufficient:
+#     1. the prev_hash chain in entries.jsonl   (protects all but the head)
+#     2. this file                              (protects the head)
+#     3. tools/append_only.py + git history     (protects against both being forged)
+#     4. a PROTECTED BRANCH on GitHub           (without which 1-3 are advisory)
+#
+#  Week two adds OpenTimestamps anchoring, which timestamps the commit against a
+#  public blockchain, so that even a full repository-history rewrite is caught by
+#  someone who never trusted this repository in the first place.
+#
+# ------------------------------------------------------------------------------
+#  RECOMPUTE IT YOURSELF. DO NOT TAKE OUR WORD FOR IT.
+# ------------------------------------------------------------------------------
+#
+#     python tools/ledger_check.py
+#
+#  That is the entire proposition of this project. If you cannot check it, it is
+#  not a record. It is a claim.
+#

@@ -1,0 +1,414 @@
+{
+ "_README": {
+  "_1_what_this_file_is": "The manifest of mechanisms. A MECHANISM is a named, published finding about how war works — a claim real researchers tested against real historical data. Each one has a short code (C1, C3, A2). This file records, for each one, WHAT IT PREDICTS and WHERE IT IS ALLOWED TO SPEAK. It is the reference data for validate.py.",
+  "_2_how_to_read_a_mechanism": {
+   "code": "The short identifier a forecast cites, e.g. 'C3'.",
+   "name": "The human name, e.g. 'The Divided Army'.",
+   "tier": "T1 = a real predictive mechanism, may be cited on a forecast. T2 = a qualitative framing device; it never produces a number and may NEVER be cited. PARAM = a parameter (e.g. 'who actually decides here?'); it shapes thinking, predicts nothing, cannot be cited.",
+   "dv": "THE DEPENDENT VARIABLE — the thing this mechanism predicts. This is the most important field in the file. A mechanism may only be cited on a question whose dv MATCHES. A finding about whether bombing coerces cannot be cited on a question about whether a peace deal holds; it was never tested against that. null means the entry predicts nothing and cannot be cited at all.",
+   "forecast_class": "Which phase of a war it speaks to. pre_war (will a war start?), in_war (a war is running — what happens inside it?), post_war (it ended — what happens next?). These are separate scoring tracks and are never pooled.",
+   "population_bound": "The set of real historical cases the finding was actually drawn from. 'any' means it is believed to travel. Anything else is a WALL. C3 was measured on 172 wars BETWEEN STATES; cite it on a civil war and the validator refuses the forecast.",
+   "contains": "Other mechanisms this one already includes. Citing a parent AND its children counts one structural fact twice and inflates the resulting probability roughly sixfold. Take the parent, OR the components. Never both.",
+   "forbidden_dv": "Questions this mechanism is specifically banned from, usually because a plausible-looking misuse was caught once and hard-blocked."
+  },
+  "_3_the_17_dvs": "dv_registry below lists every legal thing a forecast may predict. There are seventeen and they are NOT interchangeable. 'Will a war start' is a different question from 'who wins this battle' is a different question from 'will this ceasefire hold'. Almost every bad take you have ever read skips this distinction.",
+  "_4_what_was_removed_and_why": "This is the PUBLIC manifest. The private one also carries, for each mechanism: the sample size (n), the fitted statistical weight, the verification status, the selection direction, and the live discriminator thresholds. Those were cut. They are the instrument, and the instrument is the asset. The base rate and weight a SPECIFIC forecast actually uses are published on THAT forecast, every time, with the source — otherwise the calibration claim would be unauditable. Per-forecast disclosure is not wholesale disclosure.",
+  "_5_proof_the_redaction_costs_you_nothing": "Run `python validate.py`. It executes all five registration assertions against THIS redacted file and still rejects six of its seven test cases. Withholding the private layer did not weaken the adjudicator by one check.",
+  "_6_source_sha256": "The SHA-256 fingerprint of the private file this was cut from. Anyone later given that file can verify this one was honestly derived from it.",
+  "_7_state": "PRE_LEDGER meant: no forecast had ever been registered, so the governance rules were suspended. LIVE means the first forecast is anchored and the exemption is permanently over. It reads LIVE."
+ },
+ "taxonomy_version": "grammar-v3.2.0",
+ "state": "LIVE",
+ "anchored_forecasts": 1,
+ "manifest_scope": "PUBLIC_ELIGIBILITY_ONLY",
+ "source_sha256": "46032a5ce47733c0f25c1766dec52365aee72995f77d69408c6cd8c513e7819e",
+ "dv_registry": [
+  "interstate_war_onset",
+  "preventive_war_onset",
+  "civil_war_onset",
+  "coercion_success_air",
+  "coercion_success_sanctions",
+  "coercion_success_nuclear",
+  "territorial_gain_and_war",
+  "battlefield_outcome",
+  "operational_reach",
+  "insurgency_outcome",
+  "asymmetric_war_outcome",
+  "alliance_honored",
+  "post_settlement_recurrence",
+  "ceasefire_survival",
+  "war_duration",
+  "innovation_adoption",
+  "challenge_probability_t1"
+ ],
+ "mechanisms": [
+  {
+   "code": "A1",
+   "name": "The Territorial Trap",
+   "tier": "T1",
+   "dv": "interstate_war_onset",
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "contiguous_dyad"
+   ],
+   "contains": []
+  },
+  {
+   "code": "A2",
+   "name": "The Rivalry Groove",
+   "tier": "T1",
+   "dv": "interstate_war_onset",
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "A3",
+   "name": "The Steps to War",
+   "tier": "T1",
+   "dv": "interstate_war_onset",
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": [
+    "A1",
+    "A2"
+   ]
+  },
+  {
+   "code": "A4",
+   "name": "The Closing Window",
+   "tier": "T1",
+   "dv": "preventive_war_onset",
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "nuclear_proliferation_dyad"
+   ],
+   "contains": []
+  },
+  {
+   "code": "B1",
+   "name": "Denial Works; Punishment Is Unproven",
+   "tier": "T1",
+   "dv": "coercion_success_air",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "B2",
+   "name": "The Fait Accompli",
+   "tier": "T1",
+   "dv": "territorial_gain_and_war",
+   "forecast_class": [
+    "pre_war",
+    "in_war"
+   ],
+   "population_bound": [
+    "limited_grab"
+   ],
+   "contains": []
+  },
+  {
+   "code": "B3",
+   "name": "The Economic Weapon",
+   "tier": "T1",
+   "dv": "coercion_success_sanctions",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "sanctions_imposed"
+   ],
+   "contains": []
+  },
+  {
+   "code": "B4",
+   "name": "The Nuclear Asymmetry",
+   "tier": "T1",
+   "dv": "coercion_success_nuclear",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "B5",
+   "name": "The Long Squeeze",
+   "tier": "T2",
+   "dv": null,
+   "forecast_class": [],
+   "population_bound": [],
+   "contains": []
+  },
+  {
+   "code": "C1",
+   "name": "The Modern System",
+   "tier": "T1",
+   "dv": "battlefield_outcome",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "C2a",
+   "name": "Logistics Reach",
+   "tier": "T1",
+   "dv": "operational_reach",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "C3",
+   "name": "The Divided Army",
+   "tier": "T1",
+   "dv": "battlefield_outcome",
+   "forecast_class": [
+    "pre_war",
+    "in_war"
+   ],
+   "population_bound": [
+    "interstate_war",
+    "extrastate_war"
+   ],
+   "contains": []
+  },
+  {
+   "code": "D1",
+   "name": "Control, Not Killing",
+   "tier": "T1",
+   "dv": "insurgency_outcome",
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "insurgency"
+   ],
+   "contains": []
+  },
+  {
+   "code": "D2",
+   "name": "The Strategic Interaction Gap",
+   "tier": "T1",
+   "dv": "asymmetric_war_outcome",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "asymmetric_war"
+   ],
+   "contains": []
+  },
+  {
+   "code": "D3",
+   "name": "The Patron's Leash",
+   "tier": "T1",
+   "dv": "insurgency_outcome",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "insurgency"
+   ],
+   "contains": []
+  },
+  {
+   "code": "D4",
+   "name": "Coalition Strain",
+   "tier": "T1",
+   "dv": "alliance_honored",
+   "forecast_class": [
+    "pre_war",
+    "in_war"
+   ],
+   "population_bound": [
+    "casus_foederis_invoked"
+   ],
+   "contains": []
+  },
+  {
+   "code": "E2",
+   "name": "The Enforcement Gap",
+   "tier": "T1",
+   "dv": "post_settlement_recurrence",
+   "forecast_class": [
+    "in_war",
+    "post_war"
+   ],
+   "population_bound": [
+    "civil_war"
+   ],
+   "contains": []
+  },
+  {
+   "code": "E3",
+   "name": "Ceasefire Design",
+   "tier": "T1",
+   "dv": "ceasefire_survival",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "interstate_ceasefire"
+   ],
+   "contains": []
+  },
+  {
+   "code": "F1",
+   "name": "The Adoption Gate",
+   "tier": "T1",
+   "dv": "innovation_adoption",
+   "forecast_class": [
+    "pre_war",
+    "post_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "F2a",
+   "name": "The Backing-Down Tax",
+   "tier": "T1",
+   "dv": "challenge_probability_t1",
+   "forecast_class": [
+    "in_war",
+    "post_war"
+   ],
+   "population_bound": [
+    "state_backed_down"
+   ],
+   "contains": []
+  },
+  {
+   "code": "F4",
+   "name": "Defeat and the Regime",
+   "tier": "T1",
+   "dv": "war_duration",
+   "forecast_class": [
+    "pre_war",
+    "post_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": [],
+   "forbidden_dv": [
+    "interstate_war_onset",
+    "preventive_war_onset",
+    "civil_war_onset"
+   ]
+  },
+  {
+   "code": "F5",
+   "name": "Contagion",
+   "tier": "T1",
+   "dv": "civil_war_onset",
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "L0.1",
+   "name": "The Decision Unit",
+   "tier": "PARAM",
+   "dv": null,
+   "forecast_class": [
+    "pre_war",
+    "in_war",
+    "post_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "L0.2",
+   "name": "Survival Stakes",
+   "tier": "PARAM",
+   "dv": "war_duration",
+   "forecast_class": [
+    "pre_war",
+    "in_war",
+    "post_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "L0.3",
+   "name": "Cost Exposure",
+   "tier": "PARAM",
+   "dv": "asymmetric_war_outcome",
+   "forecast_class": [
+    "in_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "L0.4",
+   "name": "Reach",
+   "tier": "PARAM",
+   "dv": null,
+   "forecast_class": [
+    "pre_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  },
+  {
+   "code": "L0.5",
+   "name": "The New Leader's Clock",
+   "tier": "PARAM",
+   "dv": "interstate_war_onset",
+   "forecast_class": [
+    "pre_war",
+    "in_war"
+   ],
+   "population_bound": [
+    "any"
+   ],
+   "contains": []
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+# =============================================================================
+#  WARGRAMMAR - THE CI GATE
+# =============================================================================
+#
+#  WHAT THIS FILE IS
+#  -----------------
+#  This is a GitHub Actions workflow. Every time code is pushed to this
+#  repository, GitHub runs these steps automatically on a clean machine. If any
+#  step fails, the commit is marked as failed.
+#
+#  Four checks run, in order, and each one is here because a specific way of
+#  corrupting this record was tried against it and worked until the check existed.
+#
+#  WHY IT MATTERS MORE THAN IT LOOKS
+#  ---------------------------------
+#  This project makes exactly one promise: "Here is every forecast, when it was
+#  made, why, and how the probabilities have actually performed - and none of it
+#  can be quietly tuned after the fact to look better than it was."
+#
+#  Every word of that promise is enforced HERE. Not by the founder's discipline,
+#  which is not evidence of anything, but by a machine that runs whether he wants
+#  it to or not and whose output is public.
+#
+#  ***********************************************************************
+#  *  READ THIS PART.                                                     *
+#  *                                                                      *
+#  *  NONE OF THIS DOES ANYTHING UNTIL THE BRANCH IS PROTECTED.           *
+#  *                                                                      *
+#  *  A failing check is only a red mark unless GitHub is configured to   *
+#  *  REFUSE the merge. Until then, every gate below is a suggestion, and *
+#  *  the author can push straight past all of them.                      *
+#  *                                                                      *
+#  *  GitHub -> Settings -> Branches -> Add rule for `main`:              *
+#  *    [x] Require status checks to pass  -> select `gate`               *
+#  *    [x] Require signed commits                                        *
+#  *    [x] Block force pushes                                            *
+#  *    [x] Block deletions                                               *
+#  *    [x] Include administrators   <- the whole point is that it binds  *
+#  *                                     the person who wrote it          *
+#  ***********************************************************************
+#
+# =============================================================================
+
+name: ledger
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read     # least privilege: CI can read the repo and nothing else
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+
+      # ---------------------------------------------------------------------
+      # Fetch the repository, INCLUDING ITS FULL HISTORY.
+      #
+      # fetch-depth: 0 is not a default and it is not optional. The append-only
+      # gate works by comparing the ledger against its state in a PREVIOUS
+      # COMMIT. With a shallow clone there is no previous commit to compare
+      # against, and the most important check in this file silently passes
+      # everything.
+      # ---------------------------------------------------------------------
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # ---------------------------------------------------------------------
+      # GATE 1 - ELIGIBILITY.
+      #
+      # Runs the five registration assertions. Can this mechanism legally speak
+      # to this question at all? Is it citing a finding that predicts something
+      # else? Is it applying a finding outside the population it was measured on?
+      # Is it counting the same structural fact twice?
+      #
+      # It also prints its seven test cases and rejects six of them. Those six
+      # are real forecasts this project drafted and this gate refused. They are
+      # kept in public deliberately.
+      # ---------------------------------------------------------------------
+      - name: Registration assertions (validate.py — the five, unmodified)
+        run: python validate.py
+
+      # ---------------------------------------------------------------------
+      # GATE 2 - INTEGRITY.
+      #
+      # Is every forecast well-formed? Does every probability sit strictly
+      # between 0.01 and 0.99 (certainty is not scorable, and a forecaster who
+      # says 100% is declining to be scored)? Does every entry carry at least one
+      # tripwire, and do the tripwires point BOTH ways rather than only
+      # confirming what the forecaster already believes? Is there a pre-committed
+      # update rule? Is the hash chain unbroken and does it match the published
+      # head?
+      # ---------------------------------------------------------------------
+      - name: Ledger integrity (schema · bounds · tripwires · hash chain)
+        run: python tools/ledger_check.py
+
+      # ---------------------------------------------------------------------
+      # GATE 3 - IMMUTABILITY. The one that actually matters.
+      #
+      # Compares the ledger against its state in the previous commit and REFUSES
+      # the commit if any published entry was rewritten or any question's
+      # resolution criteria were edited.
+      #
+      # This is the gate that catches the oldest trick in forecasting: quietly
+      # moving the goalposts six months in, or softening a call that is going
+      # badly. A hash chain alone does NOT catch this - it cannot protect the
+      # last entry, because nothing stores the last entry's fingerprint. Only a
+      # comparison against git history catches it.
+      #
+      # The BASE is the commit to compare against:
+      #   - on a pull request: the branch point, so a long-lived branch is
+      #     compared against where it diverged rather than against itself
+      #   - on a direct push: the commit that was there before this push
+      #
+      # A brand-new repository reports an all-zero SHA for "before", because
+      # nothing came before. There is genuinely nothing to check in that case,
+      # and it is worth being honest that THE GENESIS COMMIT IS PROTECTED BY
+      # NOTHING EXCEPT THE PUSH ITSELF. Once it is on GitHub, its timestamp and
+      # contents are witnessed by a third party and by everyone who clones it.
+      # Before that it is a file on a laptop. That is why the rule is "the record
+      # starts with git push."
+      # ---------------------------------------------------------------------
+      - name: Append-only (no entry rewritten, no question redefined)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          if [ "$BASE" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE" ]; then
+            echo "genesis — no prior commit to diff against"
+          else
+            python tools/append_only.py "$BASE"
+          fi
+
+      # ---------------------------------------------------------------------
+      # GATE 4 - THE VERSION POINTER.
+      #
+      # /VERSION is the single source of truth for which taxonomy version is in
+      # force. Nothing anywhere in this repository hard-codes a version string.
+      #
+      # This step confirms /VERSION and the manifest still agree. If they drift,
+      # forecasts start recording a version they were not actually made under -
+      # and since every forecast is scored under the taxonomy in force at its
+      # creation, a drifting pointer means the record quietly starts lying about
+      # its own provenance.
+      #
+      # It is also, today, the only thing guarding a known live bug. See VERSION
+      # and candidate-log.md items C-01 / C-02: mechanism codes have been REUSED
+      # across taxonomy versions, and the validator does not check which version
+      # a question was made under before resolving them.
+      # ---------------------------------------------------------------------
+      - name: Version pointer (nothing hard-codes a version string)
+        run: |
+          V=$(grep -v '^#' VERSION | grep -v '^[[:space:]]*$' | head -1)
+          M=$(python -c "import json;print(json.load(open('canonical/mechanisms.json'))['taxonomy_version'])")
+          [ "$V" = "$M" ] || { echo "VERSION '$V' != manifest '$M'"; exit 1; }
+          echo "pointer OK: $V"

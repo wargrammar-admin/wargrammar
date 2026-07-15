@@ -1,0 +1,17 @@
+# Python bytecode caches. Build artefacts, not source. Never committed.
+__pycache__/
+*.pyc
+
+# macOS folder metadata. Noise.
+.DS_Store
+
+# NOTE ON WHAT IS *NOT* IGNORED, WHICH MATTERS MORE:
+#
+# Nothing in ledger/ is ever ignored, ever moved, and ever deleted. That
+# directory is the entire point of the repository. If you find yourself wanting
+# to gitignore something in it, what you actually want is to VOID it — which is
+# a new, visible, timestamped entry that says "this question became unresolvable
+# and here is why", and which is counted in a published void_rate.
+#
+# A rising void rate is itself a quality signal, which is precisely why voiding
+# cannot be used to quietly retire a call that is going badly.
